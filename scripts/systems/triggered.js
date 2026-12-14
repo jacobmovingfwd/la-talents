@@ -1,27 +1,17 @@
 // Triggered system automations, registered as item activations keyed by the system's LID. [beta]
 //  Kinetic Compensator (SSC): a missed ranged attack gives your next ranged attack +1 Accuracy.
-//  Type-I Flight System (GMS): at the end of your turn you say whether you flew; if so, Size +1 Heat.
 //  Explosive Vents (HA): clearing all heat or taking stress unleashes a Burst 1 for 2 Heat and 2 Burn (1/round).
-//  Deep Well Heat Sink (HA): start your turn in the Danger Zone, gain Resistance to heat until end of turn.
 //  Reactive Weave (SSC): Bracing makes you Invisible until the end of your next turn and offers a free move of up to
 //    your Speed.
-//  Stable Structure (GMS): +1 Accuracy on a Hull or Agility save to avoid Prone or Knockback. Saves whose title or
-//    source names Prone or Knockback get it automatically; any other Hull or Agility save asks first.
 //  Armor-Lock Plating (IPS-N): Bracing gives +1 difficulty against you and Prone immunity until the end of your next turn.
 //  Roland Chamber (IPS-N): after a reload, your next Loading weapon attack deals +1d6 explosive.
-//  Siege Ram (IPS-N): a Ram that hits deals 2 kinetic damage. (The 10 AP against objects and terrain is a table ruling.)
-//  Synthetic Muscle Netting (IPS-N): a card on Ram and Grapple showing the Size you count as against each target.
 //  Flicker Field Projector (SSC): after a voluntary move you gain the Invisible status, removed after the next attack
 //    against you resolves (hit or miss). Only one instance at a time.
-//  External Batteries (HA): the system is destroyed when you take structure damage, with 1d6 AP explosive damage that
-//    can't be reduced.
 // Every evaluate() below repeats the installed-and-working check because evaluate functions are serialized.
 
 import { card } from '../common.js';
 
 const KC_ID = 'sys-kinetic-compensator';
-const DWHS_ID = 'sys-deep-well-heat-sink';
-const SS_ID = 'sys-stable-structure';
 const ALP_DIFF_ID = 'sys-armor-lock-difficulty';
 const ALP_PRONE_ID = 'sys-armor-lock-prone';
 const ROLAND_ID = 'sys-roland-chamber';
@@ -58,33 +48,6 @@ export function registerSystemTriggers(api) {
             }]
         },
 
-        'ms_type_i_flight_system': {
-            category: 'System',
-            itemType: 'mech_system',
-            reactions: [{
-                comments: 'Type-I Flight System: Size +1 Heat at the end of a turn you flew',
-                triggers: ['onTurnEnd'],
-                triggerSelf: true, triggerOther: false,
-                outOfCombat: false, autoActivate: true, awaitActivationCompletion: true,
-                activationType: 'code', activationMode: 'instead',
-                evaluate: function (triggerType, data, reactorToken, item, name, a) {
-                    const inst = (reactorToken.actor?.system?.loadout?.systems ?? []).some(s => (s?.value?.id ?? s?.id ?? s) === item.id);
-                    return inst && !item.system?.destroyed && !item.system?.disabled;
-                },
-                activationCode: async function (triggerType, data, reactorToken, item, name, a) {
-                    const size = Math.max(1, Math.ceil(Number(reactorToken.actor?.system?.size) || 1));
-                    const heat = size + 1;
-                    const { confirmed } = await a.askCard({
-                        title: 'TYPE-I FLIGHT SYSTEM',
-                        description: `Did <b>${reactorToken.name}</b> count any movement as flying this turn? If so it takes <b>${heat} Heat</b> (Size +1).`,
-                        yesText: `Flew (${heat} Heat)`, noText: 'Did not fly', owner: reactorToken, originToken: reactorToken
-                    });
-                    if (!confirmed) return;
-                    await a.executeDamageRoll(reactorToken, [reactorToken], heat, 'Heat', 'Type-I Flight System');
-                }
-            }]
-        },
-
         'ms_explosive_vents': {
             category: 'System',
             itemType: 'mech_system',
@@ -107,30 +70,6 @@ export function registerSystemTriggers(api) {
                     if (!targets.length) return;
                     await a.executeDamageRoll(reactorToken, targets, 2, 'Heat', 'Explosive Vents');
                     await a.executeDamageRoll(reactorToken, targets, 2, 'Burn', 'Explosive Vents');
-                }
-            }]
-        },
-
-        'ms_deep_well_heat_sink': {
-            category: 'System',
-            itemType: 'mech_system',
-            reactions: [{
-                comments: 'Deep Well Heat Sink: Resistance to heat for the turn when you start it in the Danger Zone',
-                triggers: ['onTurnStart'],
-                triggerSelf: true, triggerOther: false,
-                outOfCombat: false, autoActivate: true, awaitActivationCompletion: true,
-                activationType: 'code', activationMode: 'instead',
-                evaluate: function (triggerType, data, reactorToken, item, name, a) {
-                    const inst = (reactorToken.actor?.system?.loadout?.systems ?? []).some(s => (s?.value?.id ?? s?.id ?? s) === item.id);
-                    if (!inst || item.system?.destroyed || item.system?.disabled) return false;
-                    return a.inDangerZone(reactorToken);
-                },
-                activationCode: async function (triggerType, data, reactorToken, item, name, a) {
-                    await a.removeGlobalBonus(reactorToken.actor, (b) => b?.id === DWHS_ID);
-                    await a.addGlobalBonus(reactorToken.actor, {
-                        id: DWHS_ID, name: 'Deep Well Heat Sink (Resist Heat)', type: 'resistance', damageTypes: ['Heat']
-                    }, { duration: 'end', durationTurns: 0, origin: reactorToken });
-                    await card(reactorToken.actor, 'DEEP WELL HEAT SINK', `<b>${reactorToken.name}</b> starts the turn in the Danger Zone: <b>Resistance to heat</b> until the end of the turn.`, 'snowflake');
                 }
             }]
         },
@@ -160,46 +99,6 @@ export function registerSystemTriggers(api) {
                     });
                     if (!confirmed) return;
                     await a.moveToken(reactorToken, { free: true, range: speed, title: 'REACTIVE WEAVE', description: `Move up to ${speed} spaces.` });
-                }
-            }]
-        },
-
-        'ms_stable_structure': {
-            category: 'System',
-            itemType: 'mech_system',
-            reactions: [{
-                comments: 'Stable Structure: +1 Accuracy on saves to avoid Prone or Knockback',
-                triggers: ['onInitCheck'],
-                triggerSelf: true, triggerOther: false,
-                outOfCombat: true, autoActivate: true, awaitActivationCompletion: true,
-                activationType: 'code', activationMode: 'instead',
-                evaluate: function (triggerType, data, reactorToken, item, name, a) {
-                    const inst = (reactorToken.actor?.system?.loadout?.systems ?? []).some(s => (s?.value?.id ?? s?.id ?? s) === item.id);
-                    if (!inst || item.system?.destroyed || item.system?.disabled) return false;
-                    const stat = String(data.statName ?? '').toLowerCase();
-                    return stat.includes('hull') || stat.includes('agi');
-                },
-                activationCode: async function (triggerType, data, reactorToken, item, name, a) {
-                    // Saves rolled with a title or source naming Prone or Knockback are recognised; any other Hull or
-                    // Agility save asks first.
-                    const label = [data.actionName, data.item?.name, data.flowState?.data?.title, data.flowState?.data?.la_extraData?.cardTitle]
-                        .filter(Boolean).join(' ');
-                    let apply = /prone|knock/i.test(label);
-                    if (!apply) {
-                        const { confirmed } = await a.askCard({
-                            title: 'STABLE STRUCTURE',
-                            description: `Is this save to avoid <b>Prone</b> or <b>Knockback</b>? If so it gains <b>+1 Accuracy</b>.`,
-                            yesText: '+1 Accuracy', noText: 'No', owner: reactorToken, originToken: reactorToken
-                        });
-                        apply = confirmed;
-                    }
-                    if (!apply) return;
-                    await a.removeGlobalBonus(reactorToken.actor, (b) => b?.id === SS_ID);
-                    await a.addGlobalBonus(reactorToken.actor, {
-                        id: SS_ID, name: 'Stable Structure +1', type: 'accuracy', val: 1, rollTypes: ['check'],
-                        uses: 1, consumeOnUsage: true
-                    }, { duration: 'indefinite', origin: reactorToken });
-                    await card(reactorToken.actor, 'STABLE STRUCTURE', `<b>${reactorToken.name}</b> braces against being toppled: <b>+1 Accuracy</b> on this save.`, 'shield-alt');
                 }
             }]
         },
@@ -259,62 +158,6 @@ export function registerSystemTriggers(api) {
             }]
         },
 
-        'ms_siege_ram': {
-            category: 'System',
-            itemType: 'mech_system',
-            reactions: [{
-                comments: 'Siege Ram: a Ram that hits deals 2 kinetic damage',
-                triggers: ['onHit'],
-                triggerSelf: true, triggerOther: false,
-                outOfCombat: true, autoActivate: true, awaitActivationCompletion: false,
-                activationType: 'code', activationMode: 'instead',
-                evaluate: function (triggerType, data, reactorToken, item, name, a) {
-                    const inst = (reactorToken.actor?.system?.loadout?.systems ?? []).some(s => (s?.value?.id ?? s?.id ?? s) === item.id);
-                    if (!inst || item.system?.destroyed || item.system?.disabled) return false;
-                    return String(data.actionName ?? '').toLowerCase() === 'ram' && (data.targets ?? []).length > 0;
-                },
-                activationCode: async function (triggerType, data, reactorToken, item, name, a) {
-                    const hit = (data.targets ?? []).map(t => t?.target ?? t).filter(Boolean);
-                    const run = async () => {
-                        await card(reactorToken.actor, 'SIEGE RAM', `<b>${reactorToken.name}</b>'s Ram connects: <b>2 kinetic</b> damage to ${hit.map(t => t.name).join(', ')}. (10 AP kinetic against objects and terrain is a table ruling.)`, 'hammer');
-                        await a.executeDamageRoll(reactorToken, hit, 2, 'Kinetic', 'Siege Ram');
-                    };
-                    if (!a.afterFlow(data, run)) await run();
-                }
-            }]
-        },
-
-        'ms_synthetic_muscle_netting': {
-            category: 'System',
-            itemType: 'mech_system',
-            reactions: [{
-                comments: 'Synthetic Muscle Netting: shows the effective Size when you Ram or Grapple',
-                triggers: ['onAttack'],
-                triggerSelf: true, triggerOther: false,
-                outOfCombat: true, autoActivate: true, awaitActivationCompletion: false,
-                activationType: 'code', activationMode: 'instead',
-                evaluate: function (triggerType, data, reactorToken, item, name, a) {
-                    const inst = (reactorToken.actor?.system?.loadout?.systems ?? []).some(s => (s?.value?.id ?? s?.id ?? s) === item.id);
-                    if (!inst || item.system?.destroyed || item.system?.disabled) return false;
-                    const n = String(data.actionName ?? '').toLowerCase();
-                    return (n === 'ram' || n === 'grapple') && (data.targets ?? []).length > 0;
-                },
-                activationCode: async function (triggerType, data, reactorToken, item, name, a) {
-                    const own = Number(reactorToken.actor?.system?.size) || 1;
-                    const verb = String(data.actionName ?? '').toLowerCase() === 'ram' ? 'Ram' : 'Grapple';
-                    const fmt = (n) => n === 0.5 ? '1/2' : String(n);
-                    const lines = (data.targets ?? []).map(t => t?.target ?? t).filter(Boolean).map(t => {
-                        const theirs = Number(t.actor?.system?.size) || 1;
-                        // Larger target: count as that Size. Same or smaller: count as at least one Size larger.
-                        const effective = theirs > own ? theirs : Math.max(own < 1 ? 1 : own + 1, own);
-                        const note = theirs > own ? `larger target, you count as Size ${fmt(effective)}` : `you count as at least Size ${fmt(effective)}`;
-                        return `<b>${t.name}</b> (Size ${fmt(theirs)}): ${note}.`;
-                    });
-                    await card(reactorToken.actor, 'SYNTHETIC MUSCLE NETTING', `<b>${reactorToken.name}</b> (Size ${fmt(own)}) makes a ${verb}. You may target characters larger than you.<br>${lines.join('<br>')}`, 'dumbbell');
-                }
-            }]
-        },
-
         'ms_flicker_field_projector': {
             category: 'System',
             itemType: 'mech_system',
@@ -340,27 +183,6 @@ export function registerSystemTriggers(api) {
                         consumption: { trigger: ['onHit', 'onMiss'], originId: reactorToken.id, role: 'target' }
                     });
                     await card(reactorToken.actor, 'FLICKER FIELD PROJECTOR', `<b>${reactorToken.name}</b> leaves dazzling afterimages: <b>Invisible</b> the next time they are attacked.`, 'eye-slash');
-                }
-            }]
-        },
-
-        'ms_external_batteries': {
-            category: 'System',
-            itemType: 'mech_system',
-            reactions: [{
-                comments: 'External Batteries: destroyed on structure damage, 1d6 AP explosive damage that cannot be reduced',
-                triggers: ['onStructure'],
-                triggerSelf: true, triggerOther: false,
-                outOfCombat: true, autoActivate: true, awaitActivationCompletion: true,
-                activationType: 'code', activationMode: 'instead',
-                evaluate: function (triggerType, data, reactorToken, item, name, a) {
-                    const inst = (reactorToken.actor?.system?.loadout?.systems ?? []).some(s => (s?.value?.id ?? s?.id ?? s) === item.id);
-                    return inst && !item.system?.destroyed;
-                },
-                activationCode: async function (triggerType, data, reactorToken, item, name, a) {
-                    await a.destroyItem(item);
-                    await card(reactorToken.actor, 'EXTERNAL BATTERIES', `<b>${reactorToken.name}</b> took structure damage: the External Batteries are <b>destroyed</b> and explode for <b>1d6 AP explosive</b> damage that can't be reduced.`, 'bomb');
-                    await a.executeDamageRoll(reactorToken, [reactorToken], '1d6', 'Explosive', 'External Batteries', { ap: true, paracausal: true });
                 }
             }]
         }

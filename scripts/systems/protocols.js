@@ -1,8 +1,6 @@
 // Timed protocols and quick-action systems, applied as temporary bonuses or effects when you activate them. [beta]
 //  Active Camouflage (SSC): Invisible until you take damage or the end of your next turn.
 //  Core Siphon (SSC): +1 Accuracy on your first attack this turn, +1 difficulty on every other attack until turn end.
-//  Type-3 Projected Shield (GMS): nominate a character; attacks between you and them get +2 difficulty until the
-//    start of your next turn.
 //  Hunter Lock (HORUS): choose a character; your first successful attack against them each round deals +3 bonus damage
 //    for the rest of the scene (the target is replaced when you choose again).
 //  Ramjet (IPS-N): until the start of your next turn, +2 spaces on Boost and Knockback +2 on melee attacks. The
@@ -16,7 +14,6 @@ const CAMO_NOTE = 'Active Camouflage';
 const SIPHON_ACC = 'sys-core-siphon-accuracy';
 const SIPHON_DIFF = 'sys-core-siphon-difficulty';
 const FLAG_SIPHON = 'coreSiphonArmed';
-const SHIELD_ID = 'sys-type3-shield';
 const HLOCK_ID = 'sys-hunter-lock';
 const RAMJET_BOOST = 'sys-ramjet-boost';
 const RAMJET_KNOCK = 'sys-ramjet-knockback';
@@ -90,37 +87,6 @@ export function registerSystemProtocols(api) {
                     }
                 }
             ]
-        },
-
-        'ms_type_3_projected_shield': {
-            category: 'System',
-            itemType: 'mech_system',
-            reactions: [{
-                comments: 'Type-3 Projected Shield: nominate a character, +2 difficulty on attacks between you both',
-                triggers: ['onActivation'],
-                triggerSelf: true, triggerOther: false,
-                outOfCombat: true, autoActivate: true, awaitActivationCompletion: true,
-                activationType: 'code', activationMode: 'instead',
-                evaluate: function (triggerType, data, reactorToken, item, name, a) {
-                    const inst = (reactorToken.actor?.system?.loadout?.systems ?? []).some(s => (s?.value?.id ?? s?.id ?? s) === item.id);
-                    if (!inst || item.system?.destroyed || item.system?.disabled) return false;
-                    return data.item?.id === item.id;
-                },
-                activationCode: async function (triggerType, data, reactorToken, item, name, a) {
-                    const picked = await a.chooseToken(reactorToken, {
-                        title: 'PROJECT SHIELD', description: 'Nominate a character within line of sight.',
-                        range: Number(reactorToken.actor?.system?.sensor_range) || 10, count: 1, includeSelf: false
-                    });
-                    const target = picked?.[0];
-                    if (!target) return;
-                    const id = `${SHIELD_ID}:${reactorToken.id}`;
-                    for (const t of canvas.tokens.placeables) if (t.actor) await a.removeGlobalBonus(t.actor, (b) => b?.id === id);
-                    const opts = { duration: 'start', durationTurns: 1, origin: reactorToken };
-                    await a.addGlobalBonus(reactorToken.actor, { id, name: 'Projected Shield (+2 difficulty vs nominee)', type: 'difficulty', val: 2, rollTypes: ['attack'], applyTo: [target.id] }, opts);
-                    await a.addGlobalBonus(target.actor, { id, name: 'Projected Shield (+2 difficulty vs shielder)', type: 'difficulty', val: 2, rollTypes: ['attack'], applyTo: [reactorToken.id] }, opts);
-                    await card(reactorToken.actor, 'PROJECT SHIELD', `Attacks between <b>${reactorToken.name}</b> and <b>${target.name}</b> gain <b>+2 difficulty</b> until the start of ${reactorToken.name}'s next turn.`, 'shield-alt');
-                }
-            }]
         },
 
         'ms_hunter_lock': {

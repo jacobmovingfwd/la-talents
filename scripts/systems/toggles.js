@@ -1,8 +1,6 @@
 // Toggled and one-off protocol systems, second batch. [beta]
 //  Retractable Profile (SSC): while on, +1 difficulty on ranged and tech attacks against you and you're Slowed. Using the
 //    system again, or Deactivate, turns it off. "Can't make attacks" and the Hidden-location bonus are table rulings.
-//  HyperDense Armor (IPS-N): while on, Resistance to damage from attackers beyond Range 3, you deal half damage beyond
-//    Range 3, and you're Slowed.
 //  Siege Stabilizers (HA): while extended, +5 Range on ranged weapons and you're Immobilized (no melee and no attacks
 //    within Range 5 are table rulings).
 //  Auto-Cooler (HA): activate; at the start of your next turn you clear all heat if you haven't taken damage, moved or
@@ -20,8 +18,6 @@ import { card } from '../common.js';
 
 const FLAG = (lid) => `toggle_${lid}`;
 const RP_ID = 'sys-retractable-profile';
-const HD_RES = 'sys-hyperdense-resist';
-const HD_HALF = 'sys-hyperdense-half';
 const SS_RANGE = 'sys-siege-stabilizers';
 const AUTO_FLAG = 'autoCoolerArmed';
 const ACESO_ID = 'sys-aceso-immunity';
@@ -74,52 +70,6 @@ export function registerSystemToggles(api) {
                         await a.removeGlobalBonus(reactorToken.actor, (b) => b?.id === RP_ID);
                         await clearEffect(a, reactorToken, 'Retractable Profile');
                         await card(reactorToken.actor, 'RETRACTABLE PROFILE', `<b>${reactorToken.name}</b> extends their profile again.`, 'expand-arrows-alt');
-                    });
-                }
-            }]
-        },
-
-        'ms_hyperdense_armor': {
-            category: 'System',
-            itemType: 'mech_system',
-            reactions: [{
-                comments: 'HyperDense Armor: toggle',
-                triggers: ['onActivation'],
-                triggerSelf: true, triggerOther: false,
-                outOfCombat: true, autoActivate: true, awaitActivationCompletion: true,
-                activationType: 'code', activationMode: 'instead',
-                evaluate: function (triggerType, data, reactorToken, item, name, a) {
-                    const inst = (reactorToken.actor?.system?.loadout?.systems ?? []).some(s => (s?.value?.id ?? s?.id ?? s) === item.id);
-                    if (!inst || item.system?.destroyed || item.system?.disabled) return false;
-                    return data.item?.id === item.id;
-                },
-                activationCode: async function (triggerType, data, reactorToken, item, name, a) {
-                    const forceOff = /deactivate/i.test(String(data.actionName ?? ''));
-                    const on = !!a.getActorFlags(reactorToken.actor, FLAG('hyperdense'));
-                    if (forceOff && !on) return;
-                    await toggle(a, reactorToken, 'hyperdense', async () => {
-                        await a.addGlobalBonus(reactorToken.actor, {
-                            id: HD_RES, name: 'HyperDense Armor (Resistance beyond Range 3)', type: 'resistance', damageTypes: ['all'],
-                            applyToCondition: (target, state, reactorTok) => {
-                                const api = game.modules.get('lancer-automations')?.api;
-                                const d = api?.getTokenDistance(reactorTok, target);
-                                return typeof d === 'number' && d > 3;
-                            }
-                        }, { duration: 'indefinite', origin: reactorToken });
-                        await a.addGlobalBonus(reactorToken.actor, {
-                            id: HD_HALF, name: 'HyperDense Armor (half damage beyond Range 3)', type: 'target_modifier', subtype: 'half_damage',
-                            applyToCondition: (target, state, reactorTok) => {
-                                const api = game.modules.get('lancer-automations')?.api;
-                                const d = api?.getTokenDistance(reactorTok, target);
-                                return typeof d === 'number' && d > 3;
-                            }
-                        }, { duration: 'indefinite', origin: reactorToken });
-                        await slowEffect(a, reactorToken, 'HyperDense Armor');
-                        await card(reactorToken.actor, 'HYPERDENSE ARMOR', `<b>${reactorToken.name}</b> hardens: Resistance to attacks from beyond Range 3, half damage dealt beyond Range 3, and <b>Slowed</b>. Deactivate with its action.`, 'shield-alt');
-                    }, async () => {
-                        await a.removeGlobalBonus(reactorToken.actor, (b) => b?.id === HD_RES || b?.id === HD_HALF);
-                        await clearEffect(a, reactorToken, 'HyperDense Armor');
-                        await card(reactorToken.actor, 'HYPERDENSE ARMOR', `<b>${reactorToken.name}</b> deactivates the armor.`, 'shield-alt');
                     });
                 }
             }]

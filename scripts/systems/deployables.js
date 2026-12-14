@@ -95,7 +95,7 @@ export function registerSystemDeployables(api) {
                                     if (!options.hasEntered || token.id === parent.id || token.actor?.type === 'deployable') return;
                                     if (!(await api.consumeOncePerRound(token, 'tempest-drone-' + parent.id))) return;
                                     await api.executeSaveVsEffect([token], {
-                                        stat: 'HULL', title: 'Tempest Drone', origin: parent,
+                                        stat: 'HULL', title: 'Tempest Drone', origin: parent, against: ['knockback'],
                                         onFail: async (t) => {
                                             await api.executeDamageRoll(parent, [t], 4, 'Energy', 'Tempest Drone');
                                             await api.knockBackToken([t], 3, { triggeringToken: parent, actionName: 'Tempest Drone', title: 'TEMPEST DRONE: KNOCKBACK', description: 'Knocked 3 spaces directly away from the drone.' });
@@ -109,7 +109,7 @@ export function registerSystemDeployables(api) {
                                     const api = game.modules.get('lancer-automations').api;
                                     if (token.id === parent.id || token.actor?.type === 'deployable') return;
                                     await api.executeSaveVsEffect([token], {
-                                        stat: 'HULL', title: 'Tempest Drone', origin: parent,
+                                        stat: 'HULL', title: 'Tempest Drone', origin: parent, against: ['knockback'],
                                         onFail: async (t) => {
                                             await api.executeDamageRoll(parent, [t], 4, 'Energy', 'Tempest Drone');
                                             await api.knockBackToken([t], 3, { triggeringToken: parent, actionName: 'Tempest Drone', title: 'TEMPEST DRONE: KNOCKBACK', description: 'Knocked 3 spaces directly away from the drone.' });

@@ -15,21 +15,14 @@ Everything below is open. Groups are ordered by how well Lancer Automations (LA)
 
 ### Passive bonuses (check the mech, no activation)
 - [ ] **Scanner Swarm**: tech attack on an adjacent target shows +1 Accuracy in the HUD; on a target 2+ spaces away it does not.
-- [ ] **Reactor Stabilizer**: fail an overheating (stress) roll; you are offered a reroll and the second result stands.
 - [ ] **Bulwark Mods**: move through difficult terrain with no extra cost.
-- [ ] **External Batteries**: Energy ranged weapon shows Range +5, Energy melee shows Threat +1, other weapons unchanged. Then take structure damage: the system is destroyed and a 1d6 AP explosive damage card appears.
 
 ### Triggered effects
 - [ ] **Kinetic Compensator**: miss with a ranged attack; the next ranged attack shows +1 Accuracy and uses it up.
-- [ ] **Type-I Flight System**: end your turn; you are asked if you flew. Yes gives Size +1 Heat, No gives none.
 - [ ] **Explosive Vents**: clear all heat or take stress; adjacent characters take 2 Heat and 2 Burn and you take 2 Heat. A second trigger the same round does nothing.
-- [ ] **Deep Well Heat Sink**: start a turn in the Danger Zone; you get heat Resistance until the end of the turn. Starting a turn outside the Danger Zone gives nothing.
 - [ ] **Reactive Weave**: Brace; you are Invisible until the end of your next turn and offered a free move up to your Speed.
-- [ ] **Stable Structure**: make a Hull or Agility save against Prone or Knockback; +1 Accuracy is added. An unrelated Hull or Agility save asks first. (If the bonus is missing, check it is added at `onInitCheck`.)
 - [ ] **Armor-Lock Plating**: Brace; attacks against you show +1 difficulty and Prone is cancelled until the end of your next turn.
 - [ ] **Roland Chamber**: Reload; the next Loading weapon attack shows +1d6 explosive.
-- [ ] **Siege Ram**: Ram that hits adds 2 kinetic damage. Check the action name reads "Ram".
-- [ ] **Synthetic Muscle Netting**: Ram or Grapple shows a card with the Size you count as against each target. Check the action names read "Ram" and "Grapple".
 - [ ] **Flicker Field Projector**: move voluntarily; you gain Invisible. The next attack against you, hit or miss, removes it. A free or involuntary move should not trigger it (check).
 
 ### Reactions
@@ -41,13 +34,11 @@ Everything below is open. Groups are ordered by how well Lancer Automations (LA)
 ### Timed protocols
 - [ ] **Active Camouflage**: activate; you are Invisible until you take damage or your next turn ends.
 - [ ] **Core Siphon**: activate; your first attack this turn shows +1 Accuracy and later attacks show +1 difficulty.
-- [ ] **Type-3 Projected Shield**: activate and nominate a character; attacks between you and them show +2 difficulty until the start of your next turn.
 - [ ] **Hunter Lock**: choose a target; your first hit on them each round adds +3 bonus damage, later hits that round do not. Choose another target and the first one stops. It clears when combat ends.
 - [ ] **Ramjet**: activate; Boost gains +2 spaces and melee attacks gain Knockback 2 until your next turn. Check the Knockback applies to Ram and Grapple too.
 
 ### Toggles and one-offs
 - [ ] **Retractable Profile**: turn on; ranged and tech attacks against you show +1 difficulty and you are Slowed. Using it again or Deactivate turns it off cleanly. Repeat several times.
-- [ ] **HyperDense Armor**: turn on; attackers beyond Range 3 deal reduced damage to you, you deal half beyond Range 3, and you are Slowed. Check Heat and Burn are covered.
 - [ ] **Siege Stabilizers**: extend; ranged weapons gain +5 Range and you are Immobilized. Retract removes only its own effects.
 - [ ] **Auto-Cooler**: activate; at the start of your next turn heat clears only if you took no damage, did not move and did not overheat.
 - [ ] **Lightning Generator**: activate; adjacent characters take 2 energy. Start a turn in the Danger Zone; it fires on its own for 4 AP energy and 1 Heat.
@@ -65,6 +56,36 @@ Everything below is open. Groups are ordered by how well Lancer Automations (LA)
 - [ ] **Lotus Projector**: deploy; hostiles within 2 spaces lose Hidden (check the `hidden` effect name). Ignoring Invisible is not automated.
 - [ ] **Caltrop Launcher**: activate and place a Burst 1 zone within Range 5; it is difficult terrain, and mechs take 1d3 AP explosive on first entry per round or at turn end. The zone disappears when the encounter ends.
 - [ ] For all drones: confirm the deploy action fires the deploy trigger and damage cards name the right source.
+
+### Licenses (scripts/licenses/)
+- [ ] **Ferrous Lash**: pull an ally up to 5 in any direction; a hostile makes an Agility save or is pulled 5 where you choose, then you're asked whether it hit an obstruction (Prone).
+- [ ] **Synthetic Muscle Netting**: Ram or Grapple shows a card with the Size you count as against each target. Check the action names read "Ram" and "Grapple".
+- [ ] **Deep Well Heat Sink**: start a turn in the Danger Zone; you get heat Resistance until the end of the turn. Starting a turn outside the Danger Zone gives nothing.
+- [ ] **External Batteries**: Energy ranged weapon shows Range +5, Energy melee shows Threat +1, other weapons unchanged. Then take structure damage: the system is destroyed and a 1d6 AP explosive damage card appears.
+- [ ] **Reactor Stabilizer**: fail an overheating (stress) roll; you are offered a reroll and the second result stands.
+- [ ] **Siege Ram**: Ram that hits adds 2 kinetic damage. Check the action name reads "Ram".
+- [ ] **HyperDense Armor**: turn on; attackers beyond Range 3 deal reduced damage to you, you deal half beyond Range 3, and you are Slowed. Check Heat and Burn are covered.
+- [ ] **Magnetic Cannon**: hit two characters in the line; each makes a Hull save, and failures get a pull pre-placed toward you (1d3+1, one roll). Check the pull stops next to you or at an obstruction.
+- [ ] **Chain Axe**: crit; the target is Shredded and it clears at the end of that turn.
+- [ ] **Bristlecrown**: attack a Grappled target and a normal one in the burst; the damage HUD shows +2 kinetic only on the Grappled one. Check the bonus is gone after the attack.
+- [ ] **Grapple Cable**: Grapple a target 4 spaces away; on a hit the grapple starts and you're pulled adjacent without the grapple ending. Block every adjacent space and check the grapple breaks.
+- [ ] **Omni-harpoon**: pick three targets; failures take 2d6 kinetic, go Prone, are pulled adjacent and Immobilized until the end of their next turn; saves take half. Check the core power is spent and the activation's action name.
+- [ ] **Puppet System**: Invade with it on a GM-owned NPC as a player; plan the path, the GM gets a confirm card, and the move provokes Overwatch.
+- [ ] **Eject Power Cores**: the target is Jammed until the end of its next turn, adjacent characters take 2 energy; a second use on the same target that scene does nothing. Combat end resets it.
+- [ ] **Metahook**: link an ally; give the Goblin 2 heat and Lock On, the ally gets the same, and vice versa, with no loop. Move the ally out of Sensors; the next event breaks the link.
+- [ ] **False Idol**: deploy it, pick an ally; a hostile who can see the idol tries to attack the ally and is asked for a Systems save; failure cancels the attack and they stay fooled until the end of their next turn. Check the deployable's token name contains "False Idol".
+- [ ] **Autopod**: an ally attacks a Locked On target within 15 and consumes it; you're offered Autonomous Assault, it deals 3 kinetic, spends your reaction, and only once per round.
+- [ ] **Reactive Code**: a hostile tech attack hits the Goblin; accept, and your next Quick Tech or Invade offers a Free cost. Check which action names Lancer Automations uses.
+- [ ] **Symbiosis**: attach to a larger ally; you move onto its space, follow its moves, get hard cover, and take its heat and conditions. Detach (Goblin frame action), Stunned on either, and combat end all detach you next to the host. Check how the Goblin's moves are counted when it follows.
+- [ ] **Redundant Systems Upgrade**: activate; a charge is spent and the Stabilize card opens without spending a full action.
+- [ ] **ZF4 SOLIDCORE**: Stabilize steps the profile 1 → 2 Charges; attacking resets it to 1; a full repair resets it too.
+- [ ] **COREBURN**: +3 Charges (max 4); Stabilize now adds 2; a deployable hit by the ZF4 takes 10 AP energy per Charge; it ends with the combat.
+- [ ] **Mathur Stop**: Stabilize to clear all heat; you're offered half your Heat Cap and land in the Danger Zone.
+- [ ] **Vent Heat**: Stabilize, then overheat; each time attacks against you show soft cover until the start of your next turn.
+- [ ] **Annihilator**: hit a target with two characters next to it; a secondary attack card targets both for 1d3+2 AP energy and the Annihilator's heat isn't charged again.
+- [ ] **Limit Break**: Overclock (Exposed); ranged weapons show +5 Range, melee +1 Threat, kinetic damage shows as energy, +3 energy bonus. In the Danger Zone the +3 is burn instead.
+- [ ] **Plasma Sheath**: in the Danger Zone, a bonus damage row on an energy attack becomes burn. Check bonuses from other sources too.
+- [ ] **Radiance Protocol**: energy weapons +5 Range / +2 Threat for the encounter; with Exposed, +10 / +3.
 
 ### Talents confirmed in play
 - Hunter (Lunge, Knife Juggler, Disdainful Blade): tested and released; README no longer marks it beta.
@@ -88,12 +109,11 @@ Everything below is open. Groups are ordered by how well Lancer Automations (LA)
 - [ ] **Hunter Logic Suite**: Stalk Prey (Invisible to the target until you take damage from them)
 
 ## 2. Timed protocols and stat modifiers (constant or temporary bonuses)
-- [x] **Type-3 Projected Shield** (built, untested): nominate a character, +2 difficulty on attacks between you both until your next turn
 - [x] **Core Siphon** (built, untested): +1 Accuracy on the first attack, +1 difficulty on the rest this turn
 - [x] **Hunter Lock** (built, untested): +3 bonus damage on your first successful attack each round against the chosen target
 - [x] **Ramjet** (built, untested): +2 Boost distance and Knockback 2 on melee attacks until your next turn
 - [x] **Siege Stabilizers** (built, untested): +5 range while extended (Immobilized, no melee, no ranged within 5)
-- [x] **HyperDense Armor** (built, untested): Resistance to attacks from beyond Range 3, Slowed, half damage beyond Range 3
+- [x] **HyperDense Armor** (built, licenses/tortuga.js, untested): Resistance to attacks from beyond Range 3, Slowed, half damage beyond Range 3
 - [x] **Retractable Profile** (built, untested): +1 difficulty on ranged and tech attacks against you, Slowed, no attacks
 - [x] **Active Camouflage** (built, untested): Invisible until you take damage or the end of your next turn
 - [ ] **LB/OC Cloaking Field**: Invisible for you and allies inside Burst 2 while they stay inside
@@ -124,7 +144,8 @@ Everything below is open. Groups are ordered by how well Lancer Automations (LA)
 - [ ] **Grenade and mine families**: Smoke, HEX, BB Breach/Blast, Flash, Mesmer, Roller, HAVOK, Grounding
 - [ ] **Barriers**: OASIS Wall, Magnetic Shield, Hardlight Defense System, Blinkshield, Repulser Field, Clamp Bombs
 - [ ] **Restock Drone** and **Autoloader Drone**: clear heat and a condition, reload a Loading weapon
-- [ ] **StunCrown**, **Flak Launcher**, **Whitewash Sealant Spray**, **Charged Stake**, **Ferrous Lash**, **Cable Winch System**, **EMP Pulse**: save-or-effect quick actions (can use `executeSaveVsEffect`)
+- [x] **Ferrous Lash** (built, licenses/black-witch.js; untested)
+- [ ] **StunCrown**, **Flak Launcher**, **Whitewash Sealant Spray**, **Charged Stake**, **Cable Winch System**, **EMP Pulse**: save-or-effect quick actions (can use `executeSaveVsEffect`)
 
 ## 4. Tech actions
 - [ ] Review which already work through the Lancer system's tech flow: Tracking Bug, Neurospike, H0R_OS I/II/III, Metahook, Beckoner, Smite, Viral Logic Suite, Aggressive System Sync, Metafold Carver, Law of Blades, Tesseract, PUPPETMASTER, OSIRIS
@@ -135,6 +156,7 @@ Everything below is open. Groups are ordered by how well Lancer Automations (LA)
 
 ## 6. Already handled elsewhere
 - Custom Paint Job: built into Lancer Automations
+- Stable Structure, Type-3 Projected Shield, Type-I Flight System: built into Lancer Automations 4.12.0 (removed from la-talents)
 - Technophile NHPs: created by `technophile.js`
 - Ammo Case I-III: created by `walking-armory.js`
 
@@ -158,6 +180,7 @@ Things I wasn't sure about and didn't want to guess at. Answer inline and I'll b
 - **Scene = encounter**: per-scene effects use LA's 'encounter' duration or onExitCombat (Hunter Lock, Black ICE, Caltrop zones). Verify Caltrop zones clear when the encounter ends, and that the zone placement result exposes `template.id` as assumed.
 
 ## Upstream issues to file (lancer-automations)
+- **No way to let a frame Boost while grappling.** `combat/action-limits.js` locks Boost for any token with the `grappling` status, and nothing lifts it per actor. Blackbeard's Lock/Kill Subsystem lets it Boost and take reactions while grappling. Ask: an exemption hook or bonus (for example an `action_cost` or immunity that unlocks Boost).
 - **Attack picker doesn't enforce range.** `pickSingleTargetToggle` (scripts/interactive/tools/pickSingleTargetToggle.js) paints the cursor red when out of range but `clickHandler` selects any token regardless. A Threat 1 melee weapon can target a token 5 spaces away. Reproduces as GM and on any character, not Hunter-specific. Ask: block (or warn on) out-of-range clicks.
 - **Skirmish Weapon Order card stays up during the first attack's damage roll.** `executeSkirmish` (scripts/tools/misc-tools.js) opens a "complete all" choice card whose buttons run each weapon's whole attack flow, so the card sits over the attack and damage HUDs. Ask: hide or minimize it while a weapon's flow is running.
 - **Attack/Throw choice card shows the base Thrown range, not the bonus.** `throwChoiceStep` (scripts/activations/flow-steps-extra.js) labels the button from the weapon's raw `tg_thrown` tag (`thrownTag.val`), so a Tactical Knife under Knife Juggler (Thrown 5) reads "Throw (3)", while the attack card and picker correctly use 5. Label only. Ask: use the bonus-adjusted value (e.g. `getMaxItemRanges_WithBonus(...).Thrown`). In testing the label reads 3 the first time the weapon is selected, and 5 if you cancel and select it again, which suggests the bonus lands on the weapon's tags only after the first pass through the flow. Cause not confirmed.

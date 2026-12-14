@@ -111,20 +111,15 @@ Talents marked **[beta]** are built but have not been play-tested yet; expect ro
 - **Walking Armory** (ranks 1-3): Ammo Case ammo types, charge costs, Efficiency refunds.
 
 ### Systems
-Mech system automations, built the same way as the talents. All are **[beta]** until play-tested. Lancer Automations only ships Custom Paint Job, so these fill gaps; systems that are plain actions or deployables are left to the Lancer system and Lancer Automations' deployable handling.
+Mech system automations, built the same way as the talents. All are **[beta]** until play-tested. Lancer Automations (4.12.0) ships Custom Paint Job and its own GMS automations (Stable Structure, Type-3 Projected Shield, Type-I Flight System and others), so these fill the gaps; systems that are plain actions or deployables are left to the Lancer system and Lancer Automations' deployable handling.
 
 - **Scanner Swarm**: +1 Accuracy on tech attacks against adjacent characters.
-- **Reactor Stabilizer**: offers a reroll on overheating checks; the second result stands.
 - **Bulwark Mods**: ignore difficult terrain.
-- **External Batteries**: +5 Range on ranged Energy weapons, +1 Threat on melee Energy weapons; destroyed on structure damage with 1d6 AP explosive damage that can't be reduced.
-- **Stable Structure**: +1 Accuracy on a Hull or Agility save to avoid Prone or Knockback. Automatic when the save's title names Prone or Knockback; otherwise you get a one-click prompt.
 - **Armor-Lock Plating**: Bracing gives +1 difficulty against you and Prone immunity until the end of your next turn (the rest of its benefits are table rulings).
 - **Roland Chamber**: after a reload, your next Loading weapon attack deals +1d6 explosive (the Hull save for Prone is a table ruling).
 - **Black ICE Module**: tech attacks against you or adjacent allies get a "Black ICE +1" difficulty buff. Each tech attack against one of them, hit or miss, steps it to +2, then +3, then back to +1 (and it resets when combat ends). Allies hold the buff only while adjacent.
 - **Hive Drone, Tempest Drone, Sentinel Drone, Lotus Projector** [beta]: hang an aura on the deployed drone (cover and 1 AP kinetic; Hull save, 4 energy and knockback 3; 3 kinetic before attacks; reveals Hidden). Requires Templatemacro.
 - **Caltrop Launcher** [beta]: places a Burst 1 difficult-terrain zone that deals 1d3 AP explosive to mechs on first entry per round or turn end.
-- **Siege Ram**: a Ram that hits deals 2 kinetic damage (the 10 AP against objects and terrain is a table ruling).
-- **Synthetic Muscle Netting**: a card on Ram and Grapple showing the Size you count as against each target (it changes no rolls; doubled lifting and dragging is narrative).
 - **Flicker Field Projector**: after a voluntary move you gain Invisible, which ends once the next attack against you resolves (hit or miss). One instance at a time.
 - **Flash Anchor**: Flash Lock reaction cancels a push, pull, knockback or Prone on you or an ally in Sensors (2 Heat, Prone immunity until their next turn).
 - **Singularity Motivator**: Exposed Singularity reaction, a teleport of up to 1d6 spaces when your mech takes damage.
@@ -132,11 +127,9 @@ Mech system automations, built the same way as the talents. All are **[beta]** u
 - **Mimic Mesh**: pick an ally; until the end of your next turn, Battlefield Awareness is offered when a hostile acts against them.
 - **Active Camouflage**: Invisible until you take damage or the end of your next turn.
 - **Core Siphon**: +1 Accuracy on your first attack this turn, then +1 difficulty on every other attack until turn end.
-- **Type-3 Projected Shield**: nominate a character; attacks between you and them get +2 difficulty until the start of your next turn.
 - **Hunter Lock**: choose a character; your first successful attack against them each round deals +3 bonus damage.
 - **Ramjet**: +2 Boost and Knockback 2 on melee attacks until the start of your next turn (the straight-line rule is a table ruling).
 - **Retractable Profile**: toggle; +1 difficulty on ranged and tech attacks against you and Slowed while on.
-- **HyperDense Armor**: toggle; Resistance and half damage dealt beyond Range 3, Slowed while on.
 - **Siege Stabilizers**: toggle; +5 Range on ranged weapons and Immobilized while extended.
 - **Auto-Cooler**: clears all heat at the start of your next turn if you haven't taken damage, moved or overheated.
 - **Lightning Generator**: 2 energy to everything adjacent on activation, and an automatic 4 AP energy burst at the start of a turn in the Danger Zone.
@@ -144,12 +137,43 @@ Mech system automations, built the same way as the talents. All are **[beta]** u
 - **Aceso Stabilizer**: an ally within Range 5 gains Overshield equal to GRIT + 4 and Impaired/Jammed immunity.
 - **ASURA-Class NHP**: offers two extra quick actions or one extra full action.
 - **Kinetic Compensator**: a missed ranged attack gives your next ranged attack +1 Accuracy.
-- **Type-I Flight System**: at turn end you say whether you flew; if so, Size +1 Heat.
 - **Explosive Vents**: clearing all heat or taking stress unleashes Burst 1 for 2 Heat and 2 Burn (1/round).
-- **Deep Well Heat Sink**: Resistance to heat for the turn when you start it in the Danger Zone.
 - **Reactive Weave**: Bracing makes you Invisible until the end of your next turn and offers a free move of up to your Speed.
 
 
+
+### Licenses
+Gear, frame traits and core powers from the licenses our table holds (Tortuga 1, Black Witch 1, Goblin 2, Sherman 2, Tokugawa 2, Blackbeard 2), in `scripts/licenses/`. All **[beta]** until play-tested. Plain weapons whose tags the Lancer system already handles (Deck-Sweeper, Nanocarbon Sword, SOL and ANDROMEDA lasers, Torch) and trait bonuses the Lancer system applies (Liturgicode, Fragile, Superior Reactor, Exposed Reactor) are left alone.
+
+- **Siege Ram** (Tortuga): a Ram that hits deals 2 kinetic damage (the 10 AP against objects and terrain is a table ruling).
+- **HyperDense Armor** (Tortuga LL3): toggle; Resistance and half damage dealt beyond Range 3, Slowed while on. Built before the table reached LL3; kept here with the rest of Tortuga.
+- **Ferrous Lash** (Black Witch): pick a character in Range 8; allies are pulled up to 5 spaces, hostiles make an Agility save or are pulled 5 in a direction you choose, with a one-click Prone prompt if they hit an obstruction or mech.
+- **Synthetic Muscle Netting** (Blackbeard): a card on Ram and Grapple showing the Size you count as against each target (it changes no rolls; doubled lifting and dragging is narrative).
+- **Deep Well Heat Sink** (Tokugawa): Resistance to heat for the turn when you start it in the Danger Zone.
+- **External Batteries** (Tokugawa): +5 Range on ranged Energy weapons, +1 Threat on melee Energy weapons; destroyed on structure damage with 1d6 AP explosive damage that can't be reduced.
+- **Reactor Stabilizer** (Sherman): offers a reroll on overheating checks; the second result stands.
+- **Magnetic Cannon** (Black Witch): characters hit make a Hull save or are pulled 1d3+1 spaces toward you; the pull is pre-placed and you confirm or adjust it.
+- **Chain Axe** (Blackbeard): a crit leaves the target Shredded until the end of the turn.
+- **Bristlecrown Flechette Launcher** (Blackbeard): 3 kinetic instead of 1 against Grappled or Biological targets.
+- **Grapple Cable** (Blackbeard frame): after a Grapple hits a target that isn't adjacent, you're pulled adjacent; if you can't get there, the grapple breaks. Grappling at Range 5 is on you (the attack HUD may warn about range).
+- **Omni-harpoon** (Blackbeard core): any number of characters within Range 5 make a Hull save or take 2d6 kinetic, are knocked Prone, pulled adjacent and Immobilized until the end of their next turn; half damage on a save.
+- **Lock/Kill Subsystem** (Blackbeard frame): table ruling. Lancer Automations blocks Boost while grappling; ignore that for the Blackbeard.
+- **H0R_OS System Upgrade I** (Goblin): Puppet System moves the target its full Speed along a path you choose (the target's owner confirms if it isn't yours); Eject Power Cores Jams the target until the end of its next turn and deals 2 energy to characters next to it, once per scene per character.
+- **Metahook** (Goblin): link with an ally; heat and conditions either of you takes are copied to the other until they leave your Sensors or line of sight.
+- **H0R_OS System Upgrade II** (Goblin): False Idol asks who it copies; a hostile that can see it makes a Systems save before attacking that character, and on a failure the attack is cancelled and they stay fooled until the end of their next turn.
+- **Autopod** (Goblin): Autonomous Assault reaction, an automatic 3 kinetic hit when another character's attack within Range 15 consumes Lock On.
+- **Reactive Code** (Goblin frame): when a hostile tech attack hits you, spend your reaction to get one Quick Tech or Invade at the Free cost.
+- **Symbiosis** (Goblin core): attach to a larger adjacent ally; you move with them, have hard cover, and take their heat and conditions. Detach is a quick action; Stunned or the end of the scene also ends it.
+- **Redundant Systems Upgrade** (Sherman): activating it opens Stabilize.
+- **ZF4 SOLIDCORE** (Sherman frame weapon): Stabilize adds a Charge (switches the profile), an attack resets it to 1 Charge, and so does a full repair.
+- **COREBURN Protocol** (Sherman core): +3 Charges (max 4), Stabilize gives 2 Charges for the scene, and deployables the ZF4 hits take 10 AP energy per Charge.
+- **Mathur Stop** (Sherman frame): after you clear all heat, you're offered heat equal to half your Heat Cap.
+- **Vent Heat** (Sherman frame): Stabilizing or overheating gives you soft cover until the start of your next turn.
+- **Annihilator** (Tokugawa): a hit makes secondary attacks (1d3+2 AP energy) against everyone else within Burst 1 of the target.
+- **Limit Break** (Tokugawa frame): while Exposed, +5 Range on ranged weapons, +1 Threat on melee, kinetic and explosive become energy, and +3 energy bonus damage.
+- **Plasma Sheath** (Tokugawa frame): in the Danger Zone, bonus damage on energy weapon attacks becomes burn.
+- **Overclock** (Tokugawa core passive): Exposed until the end of your next turn.
+- **Radiance Protocol** (Tokugawa core): energy weapons gain +5 Range or +2 Threat for the scene; stacks with Limit Break.
 
 ## License
 GPL-3.0. See [LICENSE](LICENSE).
