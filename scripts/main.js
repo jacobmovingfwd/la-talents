@@ -53,7 +53,7 @@ import { registerSystemReactions } from './systems/reactions.js';
 import { registerSystemProtocols } from './systems/protocols.js';
 import { registerSystemToggles } from './systems/toggles.js';
 import { registerBlackWitch } from './licenses/black-witch.js';
-import { registerBlackbeard } from './licenses/blackbeard.js';
+import { registerBlackbeard, syncBlackbeardMech } from './licenses/blackbeard.js';
 import { registerGoblin } from './licenses/goblin.js';
 import { registerSherman, syncShermanMech } from './licenses/sherman.js';
 import { registerTokugawa, syncTokugawaMech } from './licenses/tokugawa.js';
@@ -182,7 +182,7 @@ Hooks.once('lancer-automations.ready', (api) => {
         timer = setTimeout(async () => {
             for (const actor of game.actors.filter(a => a.type === 'mech')) {
                 for (const sync of [syncMech, syncSkirmisherMech, syncGunslingerMech, syncHunterMech, syncDuelistMech, syncNuclearMech,
-                    syncAceMech, syncBrawlerMech, syncCombinedArmsMech, syncEngineerMech, syncJuggernautMech, syncTacticianMech, syncTechnophileMech, syncSystemPassives, syncBlackIce, syncShermanMech, syncTokugawaMech]) {
+                    syncAceMech, syncBrawlerMech, syncCombinedArmsMech, syncEngineerMech, syncJuggernautMech, syncTacticianMech, syncTechnophileMech, syncSystemPassives, syncBlackIce, syncShermanMech, syncTokugawaMech, syncBlackbeardMech]) {
                     try { await sync(api, actor); }
                     catch (err) { console.error(`la-talents | ${sync.name} failed for`, actor.name, err); }
                 }

@@ -1,7 +1,9 @@
 // IPS-N Blackbeard license automations. [beta]
 //  Chain Axe (LL1): on a critical hit, the target is Shredded until the end of the current turn.
 //  Bristlecrown Flechette Launcher (LL2): deals 3 kinetic instead of 1 to Grappled or Biological targets (a +2 bonus
-//    for this attack only). Ignoring the ranged penalty from Engaged is a table ruling.
+//    for this attack only). It also ignores the ranged penalty from Engaged: a +1 Accuracy constant bonus on its
+//    attacks while you're Engaged cancels the Difficulty the Lancer system adds (skipped if Combined Arms' CQB-Trained
+//    already cancels it, so the two don't stack).
 //  Grapple Cable (frame): after a successful Grapple against a target that isn't adjacent, the Blackbeard is pulled
 //    adjacent to it. If there's no room, the grapple breaks. (Grappling at Range 5 instead of Threat 1 is on you: the
 //    attack HUD may warn about range.)
@@ -14,6 +16,32 @@
 import { card, pullToward, statusOn } from './common.js';
 
 const FRAME = 'mf_blackbeard';
+const BRISTLE = 'mw_bristlecrown_flechette_launcher';
+const BRISTLE_ENGAGED_ID = 'bristlecrown-ignore-engaged';
+
+// Self-contained on purpose: serialized by lancer-automations.
+const BRISTLE_ENGAGED = {
+    id: BRISTLE_ENGAGED_ID,
+    name: 'Bristlecrown (ignores Engaged)',
+    type: 'accuracy',
+    val: 1,
+    rollTypes: ['attack'],
+    condition: (state) => {
+        const a = state?.actor;
+        if (!a || !(a.statuses?.has?.('engaged') || a.system?.statuses?.engaged)) return false;
+        if (state?.item?.system?.lid !== 'mw_bristlecrown_flechette_launcher') return false;
+        const ca = a.system?.pilot?.value?.items?.find(i => i.type === 'talent' && String(i.system?.lid ?? '').toLowerCase().includes('combined'));
+        return !(ca && (Number(ca.system?.curr_rank) || 1) >= 2);
+    }
+};
+
+// GM-side sync: the bonus sits on mechs that carry a working Bristlecrown.
+export async function syncBlackbeardMech(api, mech) {
+    const should = mech.items.some(i => i.type === 'mech_weapon' && i.system?.lid === BRISTLE && !i.system?.destroyed);
+    const has = api.getConstantBonuses(mech).some(b => b.id === BRISTLE_ENGAGED_ID);
+    if (should && !has) await api.addConstantBonus(mech, BRISTLE_ENGAGED);
+    else if (!should && has) await api.removeConstantBonus(mech, BRISTLE_ENGAGED_ID);
+}
 
 export function registerBlackbeard(api) {
     api.registerDefaultItemReactions({
