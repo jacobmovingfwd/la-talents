@@ -64,6 +64,19 @@ Create a Script macro and paste a line like this. Most use the selected token.
 
 ## What's in Here
 
+### Turn reminder **[beta]**
+Lancer's popcorn initiative never starts a turn on its own, and Foundry lets players act at any time, so it is easy to forget to click **Activate**. This catches a player mech's first action in a running encounter (a token move, an attack, a roll or any other chat card) while its turn has not been activated this round.
+
+- **Set it up (GM):** **Settings > Configure Settings > Lancer Talent Automations > Turn reminder**.
+  - **Warn the player and GM** (default): whispers a reminder to the player who acted and the GM.
+  - **Auto-activate the turn:** starts the mech's turn for them when no one else's turn is active. When another turn is active, the action is probably a reaction, so it only warns.
+  - **Off.**
+- **Know the limits:**
+  - A reaction taken between turns, by a mech that has not gone yet, looks the same as forgetting to activate. In auto mode that starts its turn; deactivate it in the Combat Tracker.
+  - It fires once per mech per turn change, so it does not repeat during a multi-step move.
+  - It runs on the GM's client, so a GM must be logged in. Actions by full Gamemasters are ignored; an Assistant GM playing a mech counts as a player.
+  - It does not need Lancer Automations.
+
 ### Talents
 Talents marked **[beta]** are built but have not been play-tested yet; expect rough edges.
 

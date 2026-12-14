@@ -10,6 +10,7 @@
 //  - Everything else (Hunter, Duelist, Nuclear Cavalier, Siege Specialist, Grease Monkey, Drone Commander, Ace, Bonded,
 //    Brawler, Brutal, Centimane, Combined Arms, Crack Shot, Engineer, Executioner, Hacker, Heavy Gunner, Infiltrator,
 //    Juggernaut, Leader, Stormbringer, Tactician, Technophile): see their own files
+//  - Turn reminder (combat, not a talent; works without Lancer Automations): see turn-reminder.js
 //  - Mech systems: see systems/ (passives.js keeps constant bonuses in sync; triggered.js registers item activations)
 
 import { registerWalkingArmory } from './walking-armory.js';
@@ -50,6 +51,13 @@ import { registerBlackIce, syncBlackIce } from './systems/black-ice.js';
 import { registerSystemReactions } from './systems/reactions.js';
 import { registerSystemProtocols } from './systems/protocols.js';
 import { registerSystemToggles } from './systems/toggles.js';
+import { registerTurnReminderSettings, registerTurnReminder } from './turn-reminder.js';
+
+// Turn reminder does not need Lancer Automations, so it registers on its own.
+Hooks.once('init', () => {
+    try { registerTurnReminderSettings(); registerTurnReminder(); }
+    catch (err) { console.error('la-talents | Turn reminder registration failed', err); }
+});
 
 const TALENT_LID = 't_vanguard';
 const BONUS_ID = 'vanguard-cqb-accuracy';
