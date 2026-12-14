@@ -175,5 +175,12 @@ Gear, frame traits and core powers from the licenses our table holds (Tortuga 1,
 - **Overclock** (Tokugawa core passive): Exposed until the end of your next turn.
 - **Radiance Protocol** (Tokugawa core): energy weapons gain +5 Range or +2 Threat for the scene; stacks with Limit Break.
 
+### GMS frames
+General-issue frames from GMS need no license, so they live in `scripts/gms/`, not `scripts/licenses/`. All **[beta]** until play-tested.
+
+**Chomolungma** (Operation Solstice Rain):
+- **Data Siphon** (frame trait): every tech attack against hostiles offers to Scan all of them at once, so Wide-Area Code Pulse scans the whole group.
+- **Wide-Area Code Pulse** (core power): activating it arms your next tech attack; hostiles it misses are Impaired until the end of their next turn. Pick the targets in the tech attack HUD.
+
 ## License
 GPL-3.0. See [LICENSE](LICENSE).

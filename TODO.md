@@ -87,6 +87,10 @@ Everything below is open. Groups are ordered by how well Lancer Automations (LA)
 - [ ] **Plasma Sheath**: in the Danger Zone, a bonus damage row on an energy attack becomes burn. Check bonuses from other sources too.
 - [ ] **Radiance Protocol**: energy weapons +5 Range / +2 Threat for the encounter; with Exposed, +10 / +3.
 
+### GMS frames (scripts/gms/)
+- [ ] **Data Siphon** (Chomolungma): Invade or tech attack two hostile NPCs; one prompt offers to Scan both and the scan cards appear. Check `onTechAttack` fires for the core power's attack.
+- [ ] **Wide-Area Code Pulse** (Chomolungma): activate the core power, then Invade several hostiles; misses are Impaired until the end of their next turn, hits get normal Invade options. Check the core activation's action name contains "Code Pulse".
+
 ### Talents confirmed in play
 - Hunter (Lunge, Knife Juggler, Disdainful Blade): tested and released; README no longer marks it beta.
 

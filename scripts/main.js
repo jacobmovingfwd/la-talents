@@ -13,6 +13,7 @@
 //  - Turn reminder (combat, not a talent; works without Lancer Automations): see turn-reminder.js
 //  - Mech systems: see systems/ (passives.js keeps constant bonuses in sync; triggered.js registers item activations)
 //  - License gear, frame traits and core powers for the table's licenses: see licenses/
+//  - GMS frames (no license needed): see gms/
 
 import { registerWalkingArmory } from './walking-armory.js';
 import { registerSemperVigilo } from './vanguard-overwatch.js';
@@ -54,6 +55,7 @@ import { registerSystemProtocols } from './systems/protocols.js';
 import { registerSystemToggles } from './systems/toggles.js';
 import { registerBlackWitch } from './licenses/black-witch.js';
 import { registerBlackbeard, syncBlackbeardMech } from './licenses/blackbeard.js';
+import { registerChomolungma } from './gms/chomolungma.js';
 import { registerGoblin } from './licenses/goblin.js';
 import { registerSherman, syncShermanMech } from './licenses/sherman.js';
 import { registerTokugawa, syncTokugawaMech } from './licenses/tokugawa.js';
@@ -168,7 +170,7 @@ Hooks.once('lancer-automations.ready', (api) => {
         ['Engineer', registerEngineer], ['Executioner', registerExecutioner], ['Hacker', registerHacker],
         ['Heavy Gunner', registerHeavyGunner], ['Infiltrator', registerInfiltrator], ['Juggernaut', registerJuggernaut],
         ['Leader', registerLeader], ['Stormbringer', registerStormbringer], ['Tactician', registerTactician],
-        ['Black Witch license', registerBlackWitch], ['Blackbeard license', registerBlackbeard], ['Goblin license', registerGoblin],
+        ['Black Witch license', registerBlackWitch], ['Blackbeard license', registerBlackbeard], ['Chomolungma (GMS)', registerChomolungma], ['Goblin license', registerGoblin],
         ['Sherman license', registerSherman], ['Tokugawa license', registerTokugawa], ['Tortuga license', registerTortuga]
     ]) {
         try { register(api); }
