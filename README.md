@@ -1,6 +1,6 @@
 # Lancer Talent Automations (`la-talents`)
 
-**Current Version: 1.14.0**
+**Current Version: 1.15.0**
 
 Talent automations for Foundry VTT, built on top of [Lancer Automations](https://github.com/Agraael/lancer-automations).
 
