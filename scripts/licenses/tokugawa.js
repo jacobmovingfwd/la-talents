@@ -1,4 +1,5 @@
 // HA Tokugawa license automations. [beta]
+//  Plasma Gauntlet (LL3): moved here from systems/ with its ids and flags unchanged.
 //  Annihilator (LL1): on a hit, a secondary attack (1d3+2 AP energy) against every other character within Burst 1 of
 //    each target. The secondary attacks are basic attacks, so they don't re-trigger the Annihilator or its heat; bonus
 //    damage that other effects add to them should be left off (table ruling).
@@ -14,8 +15,8 @@
 //  Deep Well Heat Sink (LL2): start your turn in the Danger Zone, gain Resistance to heat until end of turn.
 //  Torch's tags are handled by the Lancer system.
 
-import { card, syncFrameBonuses } from './common.js';
-import { syncSystemBonuses } from '../systems/common.js';
+import { card } from '../common.js';
+import { syncFrameBonuses, syncSystemBonuses } from '../helpers/bonuses.js';
 
 const DWHS_ID = 'sys-deep-well-heat-sink';
 
@@ -165,6 +166,35 @@ function registerPlasmaSheath(api) {
 export function registerTokugawa(api) {
     registerPlasmaSheath(api);
     api.registerDefaultItemReactions({
+        'ms_plasma_gauntlet': {
+            category: 'License: Tokugawa',
+            itemType: 'mech_system',
+            reactions: [{
+                comments: 'Plasma Gauntlet: Danger Zone only, Agility save or 4d6 energy and Prone',
+                triggers: ['onActivation'],
+                triggerSelf: true, triggerOther: false,
+                outOfCombat: true, autoActivate: true, awaitActivationCompletion: true,
+                activationType: 'code', activationMode: 'instead',
+                evaluate: function (triggerType, data, reactorToken, item, name, a) {
+                    const inst = (reactorToken.actor?.system?.loadout?.systems ?? []).some(s => (s?.value?.id ?? s?.id ?? s) === item.id);
+                    if (!inst || item.system?.destroyed || item.system?.disabled) return false;
+                    return data.item?.id === item.id;
+                },
+                activationCode: async function (triggerType, data, reactorToken, item, name, a) {
+                    if (!a.inDangerZone(reactorToken)) return ui.notifications.warn('Plasma Gauntlet can only be used in the Danger Zone.');
+                    const picked = await a.chooseToken(reactorToken, { title: 'PLASMA GAUNTLET', description: 'Choose an adjacent character.', range: 1, count: 1, includeSelf: false });
+                    const target = picked?.[0];
+                    if (!target) return;
+                    await a.executeSaveVsEffect([target], {
+                        stat: 'AGI', title: 'Plasma Gauntlet', origin: reactorToken, effects: ['prone'],
+                        halfDamageOnSave: { value: '4d6', type: 'Energy', title: 'Plasma Gauntlet' }
+                    });
+                    await a.applyEffectsToTokens({ tokens: [reactorToken], effectNames: ['stunned'], note: 'Plasma Gauntlet', duration: a.untilStartOfTurn(reactorToken) });
+                    await card(reactorToken.actor, 'PLASMA GAUNTLET', `<b>${reactorToken.name}</b> is <b>Stunned</b> until the start of their next turn. Take <b>Heat equal to half the damage dealt</b> (before reduction) yourself.`, 'fire');
+                }
+            }]
+        },
+
         'ms_deep_well_heat_sink': {
             category: 'License: Tokugawa',
             itemType: 'mech_system',

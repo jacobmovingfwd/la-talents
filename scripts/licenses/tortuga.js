@@ -6,26 +6,11 @@
 // Moved here from systems/; bonus ids and the toggle flag are unchanged, so a mech with the armor already on keeps working.
 // evaluate() functions are serialized, so each repeats the installed-and-working check.
 
-import { card } from './common.js';
+import { card } from '../common.js';
+import { FLAG, toggle, slowEffect, clearEffect } from '../helpers/toggles.js';
 
-const FLAG = (lid) => `toggle_${lid}`;
 const HD_RES = 'sys-hyperdense-resist';
 const HD_HALF = 'sys-hyperdense-half';
-
-async function toggle(a, token, lid, on, off) {
-    const key = FLAG(lid);
-    const active = !!a.getActorFlags(token.actor, key);
-    if (active) {
-        await off();
-        await a.removeActorFlags(token.actor, { [key]: true });
-    } else {
-        await on();
-        await a.addActorFlags(token.actor, { [key]: true });
-    }
-}
-
-const slowEffect = (a, token, note) => a.applyEffectsToTokens({ tokens: [token], effectNames: ['slow'], note, notify: false });
-const clearEffect = (a, token, note) => a.removeEffectsByNameFromTokens({ tokens: [token], effectNames: ['slow'], note });
 
 export function registerTortuga(api) {
     api.registerDefaultItemReactions({

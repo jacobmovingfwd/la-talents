@@ -1,4 +1,5 @@
 // HA Sherman license automations. [beta]
+//  ASURA-Class NHP (LL3): moved here from systems/ with its ids and flags unchanged.
 //  Redundant Systems Upgrade (LL2): the activation (which spends the charge and the quick action) opens Stabilize.
 //  ZF4 SOLIDCORE (frame integrated weapon): each Stabilize adds a Charge (2 during COREBURN), up to 4, by stepping the
 //    weapon's profile (1 to 4 Charges); after each attack it resets to 1 Charge; a full repair resets it too.
@@ -9,8 +10,9 @@
 //  Reactor Stabilizer (LL1): offers a reroll on overheating checks; the second result stands.
 //  Superior Reactor (frame) and the SOL/ANDROMEDA lasers are handled by the Lancer system.
 
-import { card, itemByLid } from './common.js';
-import { syncSystemBonuses } from '../systems/common.js';
+import { card } from '../common.js';
+import { itemByLid } from '../helpers/actors.js';
+import { syncSystemBonuses } from '../helpers/bonuses.js';
 
 const FRAME = 'mf_sherman';
 const ZF4 = 'mw_sherman_integrated';
@@ -42,6 +44,33 @@ async function ventHeat(a, token) {
 
 export function registerSherman(api) {
     api.registerDefaultItemReactions({
+        'ms_asura_class_nhp': {
+            category: 'License: Sherman',
+            itemType: 'mech_system',
+            reactions: [{
+                comments: 'ASURA Protocol: two extra quick actions or one extra full action',
+                triggers: ['onActivation'],
+                triggerSelf: true, triggerOther: false,
+                outOfCombat: true, autoActivate: true, awaitActivationCompletion: true,
+                activationType: 'code', activationMode: 'instead',
+                evaluate: function (triggerType, data, reactorToken, item, name, a) {
+                    const inst = (reactorToken.actor?.system?.loadout?.systems ?? []).some(s => (s?.value?.id ?? s?.id ?? s) === item.id);
+                    if (!inst || item.system?.destroyed || item.system?.disabled) return false;
+                    return /asura/i.test(String(data.actionName ?? ''));
+                },
+                activationCode: async function (triggerType, data, reactorToken, item, name, a) {
+                    const { confirmed } = await a.askCard({
+                        title: 'ASURA PROTOCOL',
+                        description: `Take <b>two additional quick actions</b> or <b>one additional full action</b> this turn?`,
+                        yesText: 'Two quick', noText: 'One full', owner: reactorToken, originToken: reactorToken
+                    });
+                    if (confirmed) { await a.gainAction(reactorToken, 'quick'); await a.gainAction(reactorToken, 'quick'); }
+                    else await a.gainAction(reactorToken, 'full');
+                    await card(reactorToken.actor, 'ASURA PROTOCOL', `<b>${reactorToken.name}</b> takes ${confirmed ? 'two additional quick actions' : 'one additional full action'}. They must still obey the duplicate-action restrictions.`, 'bolt');
+                }
+            }]
+        },
+
         'ms_redundant_systems_upgrade': {
             category: 'License: Sherman',
             itemType: 'mech_system',

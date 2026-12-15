@@ -10,10 +10,10 @@
 //  - Everything else (Hunter, Duelist, Nuclear Cavalier, Siege Specialist, Grease Monkey, Drone Commander, Ace, Bonded,
 //    Brawler, Brutal, Centimane, Combined Arms, Crack Shot, Engineer, Executioner, Hacker, Heavy Gunner, Infiltrator,
 //    Juggernaut, Leader, Stormbringer, Tactician, Technophile): see their own files
-//  - Turn reminder (combat, not a talent; works without Lancer Automations): see turn-reminder.js
-//  - Mech systems: see systems/ (passives.js keeps constant bonuses in sync; triggered.js registers item activations)
-//  - License gear, frame traits and core powers for the table's licenses: see licenses/
+//  - License gear, frame traits and core powers, one file per license: see licenses/ (index.js lists them)
+//  - Shared helpers for those, grouped by how the effect works: see helpers/
 //  - GMS frames (no license needed): see gms/
+//  - Turn reminder (combat, not a talent; works without Lancer Automations): see turn-reminder.js
 
 import { registerWalkingArmory } from './walking-armory.js';
 import { registerSemperVigilo } from './vanguard-overwatch.js';
@@ -46,20 +46,9 @@ import { registerLeader } from './leader.js';
 import { registerStormbringer } from './stormbringer.js';
 import { registerTactician, syncTacticianMech } from './tactician.js';
 import { syncTechnophileMech } from './technophile.js';
-import { registerSystemTriggers } from './systems/triggered.js';
-import { registerSystemDeployables } from './systems/deployables.js';
-import { syncSystemPassives } from './systems/passives.js';
-import { registerBlackIce, syncBlackIce } from './systems/black-ice.js';
-import { registerSystemReactions } from './systems/reactions.js';
-import { registerSystemProtocols } from './systems/protocols.js';
-import { registerSystemToggles } from './systems/toggles.js';
-import { registerBlackWitch } from './licenses/black-witch.js';
-import { registerBlackbeard, syncBlackbeardMech } from './licenses/blackbeard.js';
+import { registerLicenses, licenseSyncs } from './licenses/index.js';
 import { registerChomolungma } from './gms/chomolungma.js';
-import { registerGoblin } from './licenses/goblin.js';
-import { registerSherman, syncShermanMech } from './licenses/sherman.js';
-import { registerTokugawa, syncTokugawaMech } from './licenses/tokugawa.js';
-import { registerTortuga } from './licenses/tortuga.js';
+import { removeRetiredBonuses } from './helpers/bonuses.js';
 import { registerTurnReminderSettings, registerTurnReminder } from './turn-reminder.js';
 
 // Turn reminder does not need Lancer Automations, so it registers on its own.
@@ -149,18 +138,6 @@ Hooks.once('lancer-automations.ready', (api) => {
     catch (err) { console.error('la-talents | Skirmisher registration failed', err); }
     try { registerGunslinger(api); }
     catch (err) { console.error('la-talents | Gunslinger registration failed', err); }
-    try { registerBlackIce(api); }
-    catch (err) { console.error('la-talents | Black ICE registration failed', err); }
-    try { registerSystemToggles(api); }
-    catch (err) { console.error('la-talents | System toggles registration failed', err); }
-    try { registerSystemProtocols(api); }
-    catch (err) { console.error('la-talents | System protocols registration failed', err); }
-    try { registerSystemReactions(api); }
-    catch (err) { console.error('la-talents | System reactions registration failed', err); }
-    try { registerSystemTriggers(api); }
-    catch (err) { console.error('la-talents | System triggers registration failed', err); }
-    try { registerSystemDeployables(api); }
-    catch (err) { console.error('la-talents | System deployables registration failed', err); }
     for (const [name, register] of [
         ['Hunter', registerHunter], ['Duelist', registerDuelist], ['Nuclear Cavalier', registerNuclearCavalier],
         ['Siege Specialist', registerSiegeSpecialist], ['Collateral Damage', registerCollateralDamage],
@@ -170,12 +147,12 @@ Hooks.once('lancer-automations.ready', (api) => {
         ['Engineer', registerEngineer], ['Executioner', registerExecutioner], ['Hacker', registerHacker],
         ['Heavy Gunner', registerHeavyGunner], ['Infiltrator', registerInfiltrator], ['Juggernaut', registerJuggernaut],
         ['Leader', registerLeader], ['Stormbringer', registerStormbringer], ['Tactician', registerTactician],
-        ['Black Witch license', registerBlackWitch], ['Blackbeard license', registerBlackbeard], ['Chomolungma (GMS)', registerChomolungma], ['Goblin license', registerGoblin],
-        ['Sherman license', registerSherman], ['Tokugawa license', registerTokugawa], ['Tortuga license', registerTortuga]
+        ['Chomolungma (GMS)', registerChomolungma]
     ]) {
         try { register(api); }
         catch (err) { console.error(`la-talents | ${name} registration failed`, err); }
     }
+    registerLicenses(api);
 
     let timer = null;
     const syncAll = () => {
@@ -184,7 +161,7 @@ Hooks.once('lancer-automations.ready', (api) => {
         timer = setTimeout(async () => {
             for (const actor of game.actors.filter(a => a.type === 'mech')) {
                 for (const sync of [syncMech, syncSkirmisherMech, syncGunslingerMech, syncHunterMech, syncDuelistMech, syncNuclearMech,
-                    syncAceMech, syncBrawlerMech, syncCombinedArmsMech, syncEngineerMech, syncJuggernautMech, syncTacticianMech, syncTechnophileMech, syncSystemPassives, syncBlackIce, syncShermanMech, syncTokugawaMech, syncBlackbeardMech]) {
+                    syncAceMech, syncBrawlerMech, syncCombinedArmsMech, syncEngineerMech, syncJuggernautMech, syncTacticianMech, syncTechnophileMech, removeRetiredBonuses, ...licenseSyncs()]) {
                     try { await sync(api, actor); }
                     catch (err) { console.error(`la-talents | ${sync.name} failed for`, actor.name, err); }
                 }

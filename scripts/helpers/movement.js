@@ -1,34 +1,4 @@
-// Shared helpers for the license automations (frames, license systems, weapons). [beta]
-// Reminder: reaction `evaluate` functions and bonus `condition` / `applyToCondition` functions are serialized by
-// lancer-automations and must be self-contained, so they cannot call anything in here; `activationCode` can.
-
-export { card } from '../common.js';
-
-// The mech's frame item and its LID.
-export const frameOf = (actor) => actor?.system?.loadout?.frame?.value ?? null;
-export const frameLid = (actor) => String(frameOf(actor)?.system?.lid ?? '');
-
-// A mech's own item by LID (integrated weapons, systems, weapons).
-export const itemByLid = (actor, lid) => actor?.items?.find(i => i.system?.lid === lid) ?? null;
-
-export const statusOn = (actor, id) => !!actor?.statuses?.has?.(id) || !!actor?.system?.statuses?.[id];
-
-export const sensorsOf = (actor) => Number(actor?.system?.sensor_range) || 10;
-
-// Keep a table of constant bonuses in step with the mech's frame.
-//   table: [{ frame: 'mf_x', bonuses: [bonusData] }]. Each bonus needs a stable `id`.
-export async function syncFrameBonuses(api, mech, table) {
-    const have = api.getConstantBonuses(mech);
-    const lid = frameLid(mech);
-    for (const { frame, bonuses } of table) {
-        const should = lid === frame;
-        for (const data of bonuses) {
-            const has = have.some(b => b.id === data.id);
-            if (should && !has) await api.addConstantBonus(mech, data);
-            else if (!should && has) await api.removeConstantBonus(mech, data.id);
-        }
-    }
-}
+// Forced movement helpers: pulls toward a point, with the knockback ruler pre-placed. [beta]
 
 // Destination for pulling `mover` up to `spaces` toward `anchor`, stopping when adjacent or blocked by another token.
 // Square grids only; returns null on gridless or hex maps (the player then drags the pull by hand).

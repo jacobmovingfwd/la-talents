@@ -13,7 +13,9 @@
 //  Synthetic Muscle Netting (LL1): a card on Ram and Grapple showing the Size you count as against each target.
 //  Exposed Reactor (frame) is handled by the Lancer system.
 
-import { card, pullToward, statusOn } from './common.js';
+import { card } from '../common.js';
+import { statusOn } from '../helpers/actors.js';
+import { pullToward } from '../helpers/movement.js';
 
 const FRAME = 'mf_blackbeard';
 const BRISTLE = 'mw_bristlecrown_flechette_launcher';

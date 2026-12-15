@@ -19,41 +19,17 @@
 //    your host's turn and lending it your Systems, E-Defense and Tech Attack are table rulings.
 //  Liturgicode and Fragile are applied by the Lancer system.
 
-import { card, sensorsOf, statusOn } from './common.js';
+import { card } from '../common.js';
+import { sensorsOf, statusOn } from '../helpers/actors.js';
+import { consumeEcho, copyHeat, copyStatus } from '../helpers/mirroring.js';
 
 const FRAME = 'mf_goblin';
-const ECHO = 'gobEcho';
 const LINK = 'metahookPartner';
 const HOST = 'symbiosisHost';
 const EJECT = 'ejectPowerCoresUsed';
 const IDOL = 'falseIdol';
 const COVER_ID = 'gob-symbiosis-cover';
 const FOOLED = 'Fooled by False Idol';
-
-// Mirroring between two tokens. Each copy leaves an "echo" on the reacting actor so the copy's own event is skipped.
-async function pushEcho(a, actor, entry) {
-    const list = [...(a.getActorFlags(actor, ECHO) ?? []), entry];
-    await a.addActorFlags(actor, { [ECHO]: list.slice(-10) });
-}
-async function consumeEcho(a, actor, tokenId, kind, key) {
-    const list = [...(a.getActorFlags(actor, ECHO) ?? [])];
-    const i = list.findIndex(e => e.tokenId === tokenId && e.kind === kind && e.key === key);
-    if (i < 0) return false;
-    list.splice(i, 1);
-    await a.addActorFlags(actor, { [ECHO]: list });
-    return true;
-}
-async function copyHeat(a, reactorToken, to, amount, label) {
-    if (!(amount > 0)) return;
-    await pushEcho(a, reactorToken.actor, { tokenId: to.id, kind: 'heat', key: amount });
-    if (to.actor?.isOwner) await to.actor.update({ 'system.heat.value': (Number(to.actor.system?.heat?.value) || 0) + amount });
-    else await a.executeDamageRoll(reactorToken, [to], amount, 'Heat', label);
-}
-async function copyStatus(a, reactorToken, to, statusId, label) {
-    if (statusOn(to.actor, statusId)) return;
-    await pushEcho(a, reactorToken.actor, { tokenId: to.id, kind: 'status', key: statusId });
-    await a.applyEffectsToTokens({ tokens: [to], effectNames: [statusId], note: label });
-}
 
 async function endSymbiosis(a, goblin, reason) {
     const hostId = a.getActorFlags(goblin.actor, HOST);
